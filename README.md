@@ -35,3 +35,9 @@ See [architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md).
 ![Daily results from the local emulator run](docs/demo-output.svg)
 
 I generated 2,112 Kafka records with the default seed. Spark wrote 2,049 distinct valid events and retained 19 rejected records for inspection. I loaded the three committed files again and verified that the audit remained at 2,049 rows.
+
+## How I built it
+
+I started with a repeatable stream of synthetic gateway events so I could trace one payment from Kafka to its daily total. I checked the warehouse load by replaying committed files and tested the rate calculations against four payments with known outcomes.
+
+Contact: vinicius@ambern.dev
