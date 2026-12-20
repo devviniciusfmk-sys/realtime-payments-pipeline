@@ -1,4 +1,4 @@
-{{ config(materialized='incremental', unique_key='payment_id', incremental_strategy='merge') }}
+{{ config(materialized='table') }}
 select p.*, (p.captured_minor - p.refunded_minor - p.chargeback_minor) * fx.brl_per_unit / 100 as net_brl
 from {{ ref('int_payment_lifecycle') }} p
 join {{ ref('fx') }} fx on fx.currency = p.currency
