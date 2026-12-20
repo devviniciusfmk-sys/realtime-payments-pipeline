@@ -1,0 +1,26 @@
+# secrets
+.env
+.env.*
+!.env.example
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+# node
+node_modules/
+dist/
+build/
+coverage/
+# misc
+*.log
+.DS_Store
+.idea/
+.vscode/
+landing/
+.ruff_cache/
+warehouse/
+dbt/target/
+dbt/logs/
+dbt/.user.yml
