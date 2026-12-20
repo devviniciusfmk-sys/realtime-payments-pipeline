@@ -19,6 +19,8 @@ unit_tests:
   - name: capture_followed_by_full_refund
     model: int_payment_lifecycle
     given:
+      - input: ref('int_conflicting_payments')
+        rows: []
       - input: ref('stg_payment_events')
         rows:
           - {payment_id: p1, occurred_at: '2026-01-01 10:00:00', gateway: Adyen, currency: BRL, status: captured, amount_minor: 450}

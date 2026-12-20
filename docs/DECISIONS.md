@@ -27,3 +27,7 @@ reject events over one minute ahead or more than ten minutes behind that clock.
 The delivery_log sink retains every input and its Kafka coordinates even when
 cross-partition skew places a plausible event behind Spark's global watermark.
 Compare delivery_log event IDs with committed events and quarantine for replay.
+
+A synthetic payment has one gateway, currency and nominal amount across its
+lifecycle. If events disagree, hold the entire payment until repaired. The
+conflict view records distinct counts and its dbt test raises a warning.
