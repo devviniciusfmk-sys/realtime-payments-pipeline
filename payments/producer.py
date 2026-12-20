@@ -82,11 +82,15 @@ def publish():
             failures.append(str(error))
 
     start = datetime(2026, 1, 1, tzinfo=UTC)
-    for _, _, key, payload in events(args.count, args.seed, start):
+    for delivery, _, key, payload in events(args.count, args.seed, start):
         while True:
             try:
                 producer.produce(
-                    "payments.events", key=key, value=payload, on_delivery=delivered
+                    "payments.events",
+                    key=key,
+                    value=payload,
+                    timestamp=int(delivery.timestamp() * 1000),
+                    on_delivery=delivered,
                 )
                 break
             except BufferError:

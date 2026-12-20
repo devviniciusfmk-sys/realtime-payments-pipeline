@@ -35,7 +35,12 @@ def main():
         "currency STRING, status STRING, occurred_at TIMESTAMP, _corrupt_record STRING"
     )
     parsed = (
-        source.selectExpr("partition", "offset", "CAST(value AS STRING) AS raw")
+        source.selectExpr(
+            "partition",
+            "offset",
+            "timestamp AS delivered_at",
+            "CAST(value AS STRING) AS raw",
+        )
         .withColumn("record", F.from_json("raw", schema))
         .select("*", "record.*")
         .drop("record")
@@ -46,6 +51,13 @@ def main():
             F.expr("event_id IS NULL OR payment_id IS NULL OR occurred_at IS NULL"),
             "missing_field",
         )
+        .when(
+            F.expr(
+                "delivered_at IS NULL OR occurred_at > delivered_at + INTERVAL 1 MINUTE"
+            ),
+            "invalid_occurred_at",
+        )
+        .when(F.expr("occurred_at < delivered_at - INTERVAL 10 MINUTES"), "late_event")
         .when(
             F.expr("gateway IS NULL OR gateway NOT IN ('Stripe','PayPal','Adyen')"),
             "invalid_gateway",
@@ -65,7 +77,7 @@ def main():
     classified = parsed.withColumn("rejection_reason", reason)
     valid = (
         classified.where("rejection_reason IS NULL")
-        .drop("raw", "_corrupt_record", "rejection_reason")
+        .drop("delivered_at", "raw", "_corrupt_record", "rejection_reason")
         .withWatermark("occurred_at", "10 minutes")
         .dropDuplicatesWithinWatermark(["event_id"])
         .withColumn("event_date", F.to_date("occurred_at"))
@@ -76,7 +88,14 @@ def main():
     trigger = os.getenv("STREAM_TRIGGER", "once")
     queries = []
     try:
-        for name, frame in [("payment_events", valid), ("quarantine", invalid)]:
+        for name, frame in [
+            ("payment_events", valid),
+            ("quarantine", invalid),
+            (
+                "delivery_log",
+                parsed.select("partition", "offset", "delivered_at", "raw", "event_id"),
+            ),
+        ]:
             writer = frame.writeStream.format("parquet").option(
                 "checkpointLocation", str(root / "checkpoints" / name)
             )

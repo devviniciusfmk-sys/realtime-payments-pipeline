@@ -21,3 +21,9 @@ and remote CI remain unverified.
 
 Metadata validation uses the standard library. Warehouse drivers and the DAG
 structure check run in their respective Compose images.
+
+Kafka CreateTime carries the synthetic delivery clock. Before watermarking,
+reject events over one minute ahead or more than ten minutes behind that clock.
+The delivery_log sink retains every input and its Kafka coordinates even when
+cross-partition skew places a plausible event behind Spark's global watermark.
+Compare delivery_log event IDs with committed events and quarantine for replay.
