@@ -4,14 +4,6 @@ version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = ["confluent-kafka>=2.8,<3"]
 
-[project.optional-dependencies]
-stream = [
-    "jdk4py>=21,<22",
-    "pandas<3",
-    "pyarrow>=15",
-    "pyspark==4.3.0",
-]
-
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.9"]
 
