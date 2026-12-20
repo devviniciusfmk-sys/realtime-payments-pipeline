@@ -17,3 +17,4 @@ RUN pip install --no-cache-dir "apache-airflow==3.4.1" "astronomer-cosmos==1.16.
 COPY --chown=airflow:root payments /opt/airflow/payments
 COPY --chown=airflow:root dbt /opt/airflow/dbt
 COPY --chown=airflow:root dags /opt/airflow/dags
+COPY --chown=airflow:root scripts/check_dag.py /opt/airflow/scripts/check_dag.py

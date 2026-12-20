@@ -5,3 +5,7 @@ landing
 dbt/target
 dbt/logs
 warehouse
+
+**/*.p8
+**/*.pem
+**/*.key

@@ -24,3 +24,7 @@ warehouse/
 dbt/target/
 dbt/logs/
 dbt/.user.yml
+
+*.p8
+*.pem
+*.key

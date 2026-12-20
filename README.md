@@ -60,3 +60,7 @@ I started with a repeatable stream of synthetic gateway events so I could trace 
 Independent review and a hosted CI run are pending.
 
 Contact: vinicius@ambern.dev
+
+The optional dbt key-pair profile is in [dbt/profiles.snowflake.yml.example](dbt/profiles.snowflake.yml.example).
+Administrative DDL is in [snowflake/setup.sql](snowflake/setup.sql). The local
+demo uses neither file. Both are untested against a live account.

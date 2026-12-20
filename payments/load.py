@@ -1,38 +1,13 @@
 """Load only files present in Spark's sink commit log."""
 
 import hashlib
-import json
 import os
 from pathlib import Path
-from urllib.parse import unquote, urlparse
 
 import pyarrow.parquet as pq
 import snowflake.connector
 
-
-def committed_files(root):
-    root = root.resolve()
-    metadata = root / "_spark_metadata"
-    paths = set()
-    batches = sorted(
-        (p for p in metadata.iterdir() if p.name.split(".")[0].isdigit()),
-        key=lambda p: int(p.name.split(".")[0]),
-    )
-    for batch in batches:
-        if batch.suffix == ".compact":
-            paths.clear()
-        for line in batch.read_text().splitlines()[1:]:
-            item = json.loads(line)
-            source = Path(unquote(urlparse(item["path"]).path))
-            # Workers may mount the same landing volume at different absolute paths.
-            relative = Path(source.parent.name, source.name)
-            if not relative.parts[0].startswith("event_date="):
-                raise ValueError("Unexpected Spark output partition")
-            if item["action"] == "add":
-                paths.add(relative)
-            else:
-                paths.discard(relative)
-    return sorted(paths)
+from payments.metadata import committed_files, upload_path
 
 
 def connect():
@@ -65,7 +40,7 @@ def load():
             cur.execute("select count(*) from load_audit where file_name=%s", (key,))
             if cur.fetchone()[0]:
                 continue
-            file = (root / relative).resolve()
+            file = upload_path(root, relative)
             expected = pq.ParquetFile(file).metadata.num_rows
             stage = "FILES_" + hashlib.sha256(key.encode()).hexdigest()[:24]
             cur.execute(f"create stage if not exists {stage}")

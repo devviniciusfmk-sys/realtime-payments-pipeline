@@ -5,3 +5,19 @@
 - Use a single active DAG run to serialize loads into the local emulator. The audit table records committed filenames and row counts.
 - Keep each staged file isolated. Local fakesnow supports the PUT and COPY path used here. It does not demonstrate cloud permissions, warehouse scaling, billing or operational equivalence.
 - Treat the fakesnow HTTP process as disposable. Version 0.14.2 does not pass the CLI database directory into server mode. Recreating that container clears its SQL state. The Spark landing volume survives, so rerunning the DAG reconstructs the warehouse and its audit from committed Parquet files.
+
+The local loader and DAG use the emulator. The optional dbt key-pair profile
+(dbt/profiles.snowflake.yml.example) and snowflake/setup.sql are inactive
+reference files. No account, user grant, key or warehouse has been tested.
+A live loader would also need connection changes and a stage retention policy.
+
+The small synthetic run scans all lifecycle records on each merge. If later
+reversals disqualify an existing fact, rebuild with dbt --full-refresh before
+using the mart. Missing gateways currently count as invalid gateways.
+The demo fetches the Spark connector at runtime. Non-root images, dependency
+and Actions digest pinning, and optional failure notifications are pending.
+The README describes the demonstrated build. Exact original template parity
+and remote CI remain unverified.
+
+Metadata validation uses the standard library. Warehouse drivers and the DAG
+structure check run in their respective Compose images.
