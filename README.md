@@ -1,6 +1,14 @@
 # Realtime payments pipeline
 
+## The problem
+
 I built this local experiment to answer a payments question: how much did each gateway settle after refunds and chargebacks? A duplicate capture should count once. A broken message should remain traceable to its Kafka partition and offset.
+
+## Stack
+
+Python generates the events, Kafka carries them and Spark Structured Streaming writes Parquet. Airflow and Cosmos orchestrate the audited load and dbt models against the local fakesnow emulator.
+
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -13,18 +21,17 @@ flowchart LR
   Airflow --> dbt
 ```
 
-## Run locally
+## Run it
 
 Install Docker with Compose, Make and uv. Allow the first build to fetch container images, Python dependencies and the Spark Kafka connector. Run these commands in the repository root.
 
 ```sh
-make test
 make demo
 ```
 
 I use synthetic events for three gateways and fixed exchange rates. The demo prints a daily table after Airflow runs the load and dbt tasks. The broker listens on loopback port 19092. The warehouse uses the local fakesnow emulator. I have not validated these commands against a Snowflake account.
 
-## Reading the numbers
+### Reading the numbers
 
 I divide captured payments by all accepted payment lifecycles for approval. Refund and chargeback rates use captured payments as their denominator. I attribute net BRL to the first observed event date. Reversals without enough captured value are held out of the fact table.
 
@@ -32,12 +39,24 @@ See [architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md).
 
 ### Recorded output
 
-![Daily results from the local emulator run](docs/demo-output.svg)
+![Daily results from the local emulator run](docs/screenshots/main.png)
 
 I generated 2,112 Kafka records with the default seed. Spark wrote 2,049 distinct valid events and retained 19 rejected records for inspection. I loaded the three committed files again and verified that the audit remained at 2,049 rows.
+
+## Tests
+
+```sh
+make test
+```
+
+This checks the synthetic producer, code style and repository documents. The dbt tests cover payment uniqueness, refund bounds and expected metrics from known events.
 
 ## How I built it
 
 I started with a repeatable stream of synthetic gateway events so I could trace one payment from Kafka to its daily total. I checked the warehouse load by replaying committed files and tested the rate calculations against four payments with known outcomes.
+
+## Roadmap
+
+Independent review and a hosted CI run are pending.
 
 Contact: vinicius@ambern.dev
