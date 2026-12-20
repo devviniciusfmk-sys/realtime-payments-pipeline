@@ -9,7 +9,6 @@ from cosmos import (
     ProjectConfig,
     RenderConfig,
 )
-
 from cosmos.constants import InvocationMode
 
 project = Path("/opt/airflow/dbt")
