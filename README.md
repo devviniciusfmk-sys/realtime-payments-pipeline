@@ -49,7 +49,13 @@ I generated 2,112 Kafka records with the default seed. Spark wrote 2,049 distinc
 make test
 ```
 
-This checks the synthetic producer, code style and repository documents. The dbt tests cover payment uniqueness, refund bounds and expected metrics from known events.
+Pytest checks synthetic delivery and Spark commit metadata. Ruff and the
+document checks also run here. The demo runs dbt models and data tests through
+Airflow. CI also runs the complete build, including dbt unit tests:
+
+```sh
+docker compose exec -T -e FAKESNOW_HOST=warehouse warehouse dbt build --project-dir dbt --profiles-dir dbt
+```
 
 ## How I built it
 
