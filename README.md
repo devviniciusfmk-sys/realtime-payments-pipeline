@@ -31,6 +31,10 @@ make demo
 
 I use synthetic events for three gateways and fixed exchange rates. The demo prints a daily table after Airflow runs the load and dbt tasks. The broker listens on loopback port 19092. The warehouse uses the local fakesnow emulator. I have not validated these commands against a Snowflake account.
 
+The optional dbt key-pair profile is in [dbt/profiles.snowflake.yml.example](dbt/profiles.snowflake.yml.example).
+Administrative DDL is in [snowflake/setup.sql](snowflake/setup.sql). The local
+demo uses neither file. Both are untested against a live account.
+
 ### Reading the numbers
 
 I divide captured payments by all accepted payment lifecycles for approval. Refund and chargeback rates use captured payments as their denominator. I attribute net BRL to the first observed event date. Reversals without enough captured value are held out of the fact table.
@@ -63,10 +67,8 @@ I started with a repeatable stream of synthetic gateway events so I could trace 
 
 ## Roadmap
 
-Independent review and a hosted CI run are pending.
+Local independent review found event-time and lifecycle issues. Next steps are
+to review the corrections and define replay procedures for late deliveries.
+Hosted CI and an optional Snowflake trial remain unverified.
 
 Contact: vinicius@ambern.dev
-
-The optional dbt key-pair profile is in [dbt/profiles.snowflake.yml.example](dbt/profiles.snowflake.yml.example).
-Administrative DDL is in [snowflake/setup.sql](snowflake/setup.sql). The local
-demo uses neither file. Both are untested against a live account.
