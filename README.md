@@ -29,3 +29,9 @@ I use synthetic events for three gateways and fixed exchange rates. The demo pri
 I divide captured payments by all accepted payment lifecycles for approval. Refund and chargeback rates use captured payments as their denominator. I attribute net BRL to the first observed event date. Reversals without enough captured value are held out of the fact table.
 
 See [architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md).
+
+### Recorded output
+
+![Daily results from the local emulator run](docs/demo-output.svg)
+
+I generated 2,112 Kafka records with the default seed. Spark wrote 2,049 distinct valid events and retained 19 rejected records for inspection. I loaded the three committed files again and verified that the audit remained at 2,049 rows.
