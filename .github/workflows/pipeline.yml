@@ -12,3 +12,4 @@ jobs:
       - run: make test
       - run: make demo
       - run: docker compose exec -T -e FAKESNOW_HOST=warehouse -e DO_NOT_TRACK=1 warehouse dbt build --project-dir dbt --profiles-dir dbt
+      - run: docker compose exec -T -e FAKESNOW_HOST=warehouse -e DO_NOT_TRACK=1 warehouse dbt source freshness --project-dir dbt --profiles-dir dbt

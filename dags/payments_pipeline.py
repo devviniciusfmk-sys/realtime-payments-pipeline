@@ -10,6 +10,8 @@ from cosmos import (
     RenderConfig,
 )
 
+from cosmos.constants import InvocationMode
+
 project = Path("/opt/airflow/dbt")
 binary = "/opt/airflow/warehouse/bin/dbt"
 with DAG(
@@ -33,8 +35,12 @@ with DAG(
             target_name="local",
             profiles_yml_filepath=project / "profiles.yml",
         ),
-        render_config=RenderConfig(dbt_executable_path=binary),
-        execution_config=ExecutionConfig(dbt_executable_path=binary),
+        render_config=RenderConfig(
+            dbt_executable_path=binary, invocation_mode=InvocationMode.SUBPROCESS
+        ),
+        execution_config=ExecutionConfig(
+            dbt_executable_path=binary, invocation_mode=InvocationMode.SUBPROCESS
+        ),
     )
 
     @task(outlets=[Asset("payments_daily_gateway_metrics")])

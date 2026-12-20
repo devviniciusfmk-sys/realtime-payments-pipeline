@@ -6,7 +6,7 @@ produce:
 
 test:
 	uv run pytest -q
-	uv run ruff check payments tests
+	uv run ruff check payments tests dags
 	sh scripts/check_docs.sh
 
 .PHONY: demo

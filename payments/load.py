@@ -78,7 +78,9 @@ def load():
                     f"copy into payment_events from @{stage} file_format=(type=parquet use_logical_type=true) match_by_column_name=case_insensitive purge=true force=true"
                 )
                 result = cur.fetchall()
-                cur.execute("update payment_events set ingested_at=current_timestamp() where ingested_at is null")
+                cur.execute(
+                    "update payment_events set ingested_at=current_timestamp() where ingested_at is null"
+                )
                 if sum(row[3] for row in result) != expected:
                     raise ValueError(f"Unexpected COPY count for {key}")
                 cur.execute(
