@@ -12,7 +12,10 @@ def main():
     spark = (
         SparkSession.builder.appName("payment-events")
         .config("spark.jars.packages", connector)
-        .config("spark.jars.ivySettings", str(Path(__file__).resolve().parents[1] / "scripts/ivy.xml"))
+        .config(
+            "spark.jars.ivySettings",
+            str(Path(__file__).resolve().parents[1] / "scripts/ivy.xml"),
+        )
         .config("spark.sql.shuffle.partitions", "3")
         .config("spark.sql.session.timeZone", "UTC")
         .getOrCreate()

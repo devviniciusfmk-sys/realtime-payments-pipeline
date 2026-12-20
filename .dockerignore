@@ -1,0 +1,7 @@
+.git
+.venv
+landing
+**/__pycache__
+dbt/target
+dbt/logs
+warehouse

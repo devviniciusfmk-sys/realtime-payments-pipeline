@@ -1,0 +1,11 @@
+version: 2
+sources:
+  - name: raw
+    database: PAYMENTS
+    schema: RAW
+    tables:
+      - name: payment_events
+        config:
+          loaded_at_field: ingested_at
+          freshness:
+            warn_after: {count: 24, period: hour}

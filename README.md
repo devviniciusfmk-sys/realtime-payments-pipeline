@@ -1,0 +1,31 @@
+# Realtime payments pipeline
+
+I built this local experiment to answer a payments question: how much did each gateway settle after refunds and chargebacks? A duplicate capture should count once. A broken message should remain traceable to its Kafka partition and offset.
+
+```mermaid
+flowchart LR
+  Producer --> Kafka --> Spark
+  Spark --> Quarantine
+  Spark --> Parquet
+  Parquet --> Load[Audited PUT and COPY]
+  Load --> RAW --> dbt --> Metrics
+  Airflow --> Load
+  Airflow --> dbt
+```
+
+## Run locally
+
+Install Docker with Compose, Make and uv. Allow the first build to fetch container images, Python dependencies and the Spark Kafka connector. Run these commands in the repository root.
+
+```sh
+make test
+make demo
+```
+
+I use synthetic events for three gateways and fixed exchange rates. The demo prints a daily table after Airflow runs the load and dbt tasks. The broker listens on loopback port 19092. The warehouse uses the local fakesnow emulator. I have not validated these commands against a Snowflake account.
+
+## Reading the numbers
+
+I divide captured payments by all accepted payment lifecycles for approval. Refund and chargeback rates use captured payments as their denominator. I attribute net BRL to the first observed event date. Reversals without enough captured value are held out of the fact table.
+
+See [architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md).

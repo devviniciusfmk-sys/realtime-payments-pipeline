@@ -1,0 +1,40 @@
+version: 2
+models:
+  - name: fct_payments
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+  - name: mart_daily_gateway_metrics
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: payment_date, data_type: date}
+      - {name: gateway, data_type: varchar}
+      - {name: payments, data_type: "number(38,0)"}
+      - {name: approval_rate, data_type: "number(18,6)"}
+      - {name: refund_rate, data_type: "number(18,6)"}
+      - {name: chargeback_rate, data_type: "number(18,6)"}
+      - {name: net_brl, data_type: "number(18,2)"}
+unit_tests:
+  - name: capture_followed_by_full_refund
+    model: int_payment_lifecycle
+    given:
+      - input: ref('stg_payment_events')
+        rows:
+          - {payment_id: p1, occurred_at: '2026-01-01 10:00:00', gateway: Adyen, currency: BRL, status: captured, amount_minor: 450}
+          - {payment_id: p1, occurred_at: '2026-01-01 10:50:00', gateway: Adyen, currency: BRL, status: refunded, amount_minor: 450}
+    expect:
+      rows:
+        - {payment_id: p1, captured_minor: 450, refunded_minor: 450, chargeback_minor: 0}
+  - name: daily_gateway_rates_use_captures_as_reversal_denominator
+    model: mart_daily_gateway_metrics
+    given:
+      - input: ref('fct_payments')
+        rows:
+          - {payment_date: '2026-01-01', gateway: Stripe, captured_minor: 1000, refunded_minor: 1000, chargeback_minor: 0, net_brl: 0}
+          - {payment_date: '2026-01-01', gateway: Stripe, captured_minor: 1000, refunded_minor: 0, chargeback_minor: 1000, net_brl: 0}
+          - {payment_date: '2026-01-01', gateway: Stripe, captured_minor: 750, refunded_minor: 0, chargeback_minor: 0, net_brl: 7.50}
+          - {payment_date: '2026-01-01', gateway: Stripe, captured_minor: 0, refunded_minor: 0, chargeback_minor: 0, net_brl: 0}
+    expect:
+      rows:
+        - {payments: 4, approval_rate: 0.75, refund_rate: 0.333333, chargeback_rate: 0.333333, net_brl: 7.50}

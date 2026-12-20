@@ -1,0 +1,8 @@
+name: payments
+version: 1.0.0
+config-version: 2
+profile: payments
+models:
+  payments:
+    marts:
+      +materialized: table

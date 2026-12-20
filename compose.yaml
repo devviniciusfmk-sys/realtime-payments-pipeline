@@ -21,3 +21,37 @@ services:
       interval: 5s
       timeout: 10s
       retries: 18
+  warehouse:
+    build: {context: ., target: client}
+    command: ["fakesnow", "-s", "--host", "0.0.0.0", "-p", "64616", "-d", "/data"]
+    volumes: ["warehouse:/data"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket;socket.create_connection(('127.0.0.1',64616),1).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  stream:
+    build: {context: ., target: stream}
+    depends_on:
+      kafka: {condition: service_healthy}
+    command: ["python", "-m", "payments.stream"]
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      LANDING_DIR: /landing
+    volumes: ["landing:/landing"]
+    profiles: ["jobs"]
+  airflow:
+    build: {context: ., target: scheduler}
+    depends_on:
+      warehouse: {condition: service_healthy}
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      FAKESNOW_HOST: warehouse
+      LANDING_DIR: /landing
+      DO_NOT_TRACK: "1"
+      PYTHONPATH: /opt/airflow
+    command: standalone
+    volumes: ["landing:/landing:ro"]
+volumes:
+  landing:
+  warehouse:

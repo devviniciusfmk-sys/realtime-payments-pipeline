@@ -1,0 +1,14 @@
+name: Local payments demo
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: make test
+      - run: make demo
+      - run: docker compose exec -T -e FAKESNOW_HOST=warehouse -e DO_NOT_TRACK=1 warehouse dbt build --project-dir dbt --profiles-dir dbt

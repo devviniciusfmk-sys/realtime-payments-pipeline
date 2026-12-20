@@ -1,0 +1,15 @@
+payments:
+  target: local
+  outputs:
+    local:
+      type: snowflake
+      account: fakesnow
+      user: emulator
+      password: emulator
+      host: "{{ env_var('FAKESNOW_HOST', '127.0.0.1') }}"
+      port: 64616
+      protocol: http
+      database: PAYMENTS
+      schema: ANALYTICS
+      warehouse: LOCAL
+      threads: 1
