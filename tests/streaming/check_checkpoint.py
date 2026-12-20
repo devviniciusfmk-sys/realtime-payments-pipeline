@@ -38,16 +38,21 @@ DataStreamReader.load = read_local
 
 def batch(offset, hour, occurred):
     delivered = f"2026-01-01T{hour}:00:00Z"
-    event = dict(
-        event_id=str(offset),
-        payment_id=str(offset),
-        gateway="Stripe",
-        currency="BRL",
-        status="captured",
-        amount_minor=500,
-        occurred_at=occurred,
-    )
-    row = dict(partition=0, offset=offset, timestamp=delivered, value=json.dumps(event))
+    event = {
+        "event_id": str(offset),
+        "payment_id": str(offset),
+        "gateway": "Stripe",
+        "currency": "BRL",
+        "status": "captured",
+        "amount_minor": 500,
+        "occurred_at": occurred,
+    }
+    row = {
+        "partition": 0,
+        "offset": offset,
+        "timestamp": delivered,
+        "value": json.dumps(event),
+    }
     (source / str(offset)).write_text(json.dumps(row) + "\n")
 
 
