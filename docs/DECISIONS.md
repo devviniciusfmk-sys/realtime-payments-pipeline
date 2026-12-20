@@ -11,8 +11,8 @@ The local loader and DAG use the emulator. The optional dbt key-pair profile
 reference files. No account, user grant, key or warehouse has been tested.
 A live loader would also need connection changes and a stage retention policy.
 
-The small synthetic fact table rebuilds on each run so later conflicts and
-unmatched reversals retract previously accepted facts. Missing gateways currently count as invalid gateways.
+After each incremental merge, delete facts for held payments before rebuilding
+the daily metrics. Missing gateways currently count as invalid gateways.
 The demo fetches the Spark connector at runtime. Non-root images, dependency
 and Actions digest pinning, and optional failure notifications are pending.
 The README describes the demonstrated build. Exact original template parity
