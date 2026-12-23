@@ -75,7 +75,12 @@ docker compose exec -T -e FAKESNOW_HOST=warehouse warehouse dbt build --project-
 
 ## How I built it
 
-I started with a repeatable stream of synthetic gateway events so I could trace one payment from Kafka to its daily total. I checked the warehouse load by replaying committed files and tested the rate calculations against four payments with known outcomes.
+I built this demo with help from AI agents. They wrote pipeline code and tests,
+then exercised the changes against synthetic gateway events and a local
+warehouse emulator. A checkpoint replay exposed how one late event could be
+missing from both the accepted and rejected outputs. The stream now reports
+that gap. A separate replay of the warehouse load checks that reading the same
+committed files twice leaves the payment totals unchanged.
 
 ## Roadmap
 
