@@ -54,7 +54,7 @@ See [architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md).
 
 ![Daily results from the local emulator run](docs/screenshots/main.png)
 
-I generated 2,112 Kafka records with the default seed. Spark wrote 2,049 distinct valid events and retained 19 rejected records for inspection. I loaded the three committed files again and verified that the audit remained at 2,049 rows.
+The default seed produced 2,112 Kafka records. Spark wrote 2,049 distinct valid events and kept 19 rejected records for inspection. Loading the three committed files a second time left the audit at 2,049 rows.
 
 ## Tests
 
