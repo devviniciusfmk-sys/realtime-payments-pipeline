@@ -25,7 +25,9 @@ Kafka CreateTime carries the synthetic delivery clock. Before watermarking,
 reject events over one minute ahead or more than ten minutes behind that clock.
 The delivery_log sink retains every input and its Kafka coordinates even when
 cross-partition skew places a plausible event behind Spark's global watermark.
-Compare delivery_log event IDs with committed events and quarantine for replay.
+After a bounded run finishes writing all three sinks, the stream counts missing
+events across their committed files. Kafka positions identify quarantined
+deliveries, and event IDs identify accepted events and their repeat deliveries.
 
 A synthetic payment has one gateway, currency and nominal amount across its
 lifecycle. If events disagree, hold the entire payment until repaired. The

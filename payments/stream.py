@@ -7,6 +7,25 @@ from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
 
+def unreconciled_events(spark, root):
+    """Count logical events absent from both committed outputs."""
+    deliveries = spark.read.schema("partition INT, offset LONG, event_id STRING").parquet(
+        str(root / "delivery_log")
+    )
+    rejected = spark.read.schema("partition INT, offset LONG").parquet(
+        str(root / "quarantine")
+    )
+    accepted = spark.read.schema("event_id STRING").parquet(str(root / "payment_events"))
+    missing = deliveries.join(rejected, ["partition", "offset"], "left_anti").join(
+        accepted, "event_id", "left_anti"
+    )
+    # A delivery without an event ID can only be identified by its Kafka position.
+    return missing.select(
+        "event_id",
+        F.when(F.col("event_id").isNull(), F.struct("partition", "offset")).alias("position"),
+    ).distinct().count()
+
+
 def main():
     connector = "org.apache.spark:spark-sql-kafka-0-10_2.13:4.3.0"
     spark = (
@@ -109,6 +128,10 @@ def main():
             queries.append(writer.start(str(root / name)))
         for query in queries:
             query.awaitTermination()
+        if trigger == "once":
+            missing = unreconciled_events(spark, root)
+            print(f"Unreconciled events: {missing}", flush=True)
+            return missing
     finally:
         spark.stop()
 

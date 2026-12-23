@@ -36,10 +36,10 @@ SparkSession.Builder.config = local_config
 DataStreamReader.load = read_local
 
 
-def batch(offset, hour, occurred):
+def batch(offset, hour, occurred, event_id=None):
     delivered = f"2026-01-01T{hour}:00:00Z"
     event = {
-        "event_id": str(offset),
+        "event_id": str(offset if event_id is None else event_id),
         "payment_id": str(offset),
         "gateway": "Stripe",
         "currency": "BRL",
@@ -58,11 +58,13 @@ def batch(offset, hour, occurred):
 
 batch(0, "10", "2099-01-01T00:00:00Z")
 batch(1, "11", "2026-01-01T11:00:00Z")
-stream.main()
+assert stream.main() == 0
 batch(2, "12", "2026-01-01T12:00:00Z")
 batch(3, "12", "2025-12-31T23:00:00Z")
 batch(4, "10", "2026-01-01T10:00:00Z")
-stream.main()
+batch(5, "10", "2026-01-01T10:00:00Z", event_id=4)
+batch(6, "11", "2026-01-01T11:00:00Z", event_id=1)
+assert stream.main() == 1
 spark = SparkSession.builder.getOrCreate()
 
 
@@ -75,6 +77,6 @@ print("Committed offsets", valid, flush=True)
 assert valid == [1, 2]
 rejected = {r.offset: r.rejection_reason for r in rows("quarantine")}
 assert rejected == {0: "invalid_occurred_at", 3: "late_event"}, rejected
-assert sorted(row.offset for row in rows("delivery_log")) == list(range(5))
-print("Checkpoint replay: 5 traceable deliveries; rejected:", rejected)
+assert sorted(row.offset for row in rows("delivery_log")) == list(range(7))
+print("Checkpoint replay: 7 traceable deliveries, 1 unreconciled event; rejected:", rejected)
 spark.stop()

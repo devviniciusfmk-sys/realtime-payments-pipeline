@@ -9,6 +9,10 @@ test:
 	uv run ruff check payments tests dags scripts
 	sh scripts/check_docs.sh
 
+.PHONY: checkpoint
+checkpoint:
+	docker compose run --build --rm --no-deps -e PYTHONPATH=/app stream python tests/streaming/check_checkpoint.py
+
 .PHONY: demo
 demo:
 	docker compose up -d --build --wait warehouse kafka

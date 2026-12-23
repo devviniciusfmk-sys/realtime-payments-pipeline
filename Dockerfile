@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-
 RUN pip install --no-cache-dir pyspark==4.3.0
 COPY payments payments
 COPY scripts scripts
+COPY tests/streaming tests/streaming
 ENV PYSPARK_SUBMIT_ARGS="--master local[2] pyspark-shell"
 
 FROM mirror.gcr.io/apache/airflow:3.4.1-python3.12 AS scheduler

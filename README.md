@@ -13,6 +13,7 @@ Python generates the events, Kafka carries them and Spark Structured Streaming w
 ```mermaid
 flowchart LR
   Producer --> Kafka --> Spark
+  Spark --> DeliveryLog[Delivery log]
   Spark --> Quarantine
   Spark --> Parquet
   Parquet --> Load[Audited PUT and COPY]
@@ -39,6 +40,14 @@ demo uses neither file. Both are untested against a live account.
 
 I divide captured payments by all accepted payment lifecycles for approval. Refund and chargeback rates use captured payments as their denominator. I attribute net BRL to the first observed event date. Reversals without enough captured value are held out of the fact table.
 
+After a bounded run, Spark prints the number of unreconciled events. It matches
+quarantined deliveries by Kafka partition and offset, then removes accepted
+event IDs and counts each remaining ID once. A delivery without an ID is
+identified by its Kafka position. The log retains the raw data for inspection.
+
+dbt warns on unmatched reversals. Inspect `int_unmatched_reversals` for the
+held payments before using the daily totals.
+
 See [architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md).
 
 ### Recorded output
@@ -51,10 +60,13 @@ I generated 2,112 Kafka records with the default seed. Spark wrote 2,049 distinc
 
 ```sh
 make test
+make checkpoint
 ```
 
 Pytest checks synthetic delivery and Spark commit metadata. Ruff and the
-document checks also run here. The demo runs dbt models and data tests through
+document checks run with `make test`. CI runs `make checkpoint` in the Spark
+image. It restarts the stream with its saved offsets and checks valid,
+quarantined and unreconciled events, including repeat deliveries. The demo runs dbt models and data tests through
 Airflow. CI also runs the complete build, including dbt unit tests:
 
 ```sh
@@ -67,8 +79,7 @@ I started with a repeatable stream of synthetic gateway events so I could trace 
 
 ## Roadmap
 
-Local independent review found event-time and lifecycle issues. Next steps are
-to review the corrections and define replay procedures for late deliveries.
-Hosted CI and an optional Snowflake trial remain unverified.
+Define a replay procedure for events that arrive behind the watermark and
+validate the key-pair profile on a Snowflake trial account.
 
 Contact: vinicius@ambern.dev
